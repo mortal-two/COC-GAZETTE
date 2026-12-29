@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🗞 《阿卡姆日报》动态时代日报 · 跑团助手</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="hostBlock" class="host-block" style="display:none">
+    <div class="host-block-card">
+      <h2>⛔ 无法独立运行</h2>
+      <p>COC-GAZETTE 依赖「跑团助手 (LAN-coc-tool)」宿主运行，请通过跑团助手的「🧩 插件管理」或快捷进房页打开。</p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🗞</span>
+        <div>
+          <div class="brand-title">《阿卡姆日报》动态时代日报生成器</div>
+          <div id="brandSub" class="brand-sub">跑团助手宿主插件 · 增量抓取距上次导出的精彩实录</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <label class="ctrl-inline">
+          <span>房间</span>
+          <select id="roomSelect"></select>
+        </label>
+        <div id="modeTabs" class="mode-tabs"></div>
+      </div>
+    </header>
+
+    <!-- KP Editorial Desk -->
+    <main id="kpDesk" class="desk-layout" style="display:none">
+      <section class="panel editor-panel">
+        <div class="panel-head">
+          <h3>✍ 报社编辑部</h3>
+          <span id="wmBadge" class="badge">水位线：首次抓取</span>
+        </div>
+
+        <div class="action-bar">
+          <select id="styleSelect">
+            <option value="arkham">🗞 《阿卡姆日报》1920s</option>
+            <option value="miskatonic">🏛 《密斯卡托尼克周刊》</option>
+            <option value="republic">📜 《申城奇闻报》民国风</option>
+            <option value="modern">⚡ 《午夜都市快讯》现代风</option>
+          </select>
+          <button id="grabDeltaBtn" class="btn primary">⚡ 抓取距上次导出新事件</button>
+          <button id="grabFullBtn" class="btn ghost sm" title="忽略水位线抓取全量日志">全量回顾</button>
+          <button id="resetWmBtn" class="btn ghost sm" title="重置水位线从头计期">重置水位线</button>
+        </div>
+
+        <div id="deltaSummaryBar" class="delta-bar">点击上方「⚡ 抓取距上次导出新事件」生成本期报纸草稿。</div>
+
+        <div id="editorForm" style="display:none">
+          <!-- Masthead -->
+          <div class="sec-block">
+            <div class="sec-title">🏛 报头与刊期</div>
+            <div class="grid-2">
+              <label>报刊名<input id="edTitle" /></label>
+              <label>刊期标语<input id="edEditionLabel" /></label>
+              <label>团内日期<input id="edDateLine" /></label>
+              <label>今日天气<input id="edWeather" /></label>
+            </div>
+          </div>
+
+          <!-- Lead Story -->
+          <div class="sec-block">
+            <div class="sec-title">🌟 头版头条</div>
+            <div class="grid-2">
+              <label>角标<input id="edLeadKicker" /></label>
+              <label>头版配图<select id="edLeadImg" style="width:100%;margin-top:4px"></select></label>
+            </div>
+            <label style="margin-top:6px">大标题<input id="edLeadHeadline" /></label>
+            <label style="margin-top:6px">正文报道<textarea id="edLeadBody" rows="4"></textarea></label>
+          </div>
+
+          <!-- Feature Stories -->
+          <div class="sec-block">
+            <div class="row-between">
+              <div class="sec-title" style="margin:0">📰 专题报道（大成功 / 大失败 / NPC 动向 / 奇闻）</div>
+              <button id="addStoryBtn" class="btn sm">+ 新增报道</button>
+            </div>
+            <div id="featureEditorList" class="story-editor-list"></div>
+          </div>
+
+          <!-- Quotes -->
+          <div class="sec-block">
+            <div class="row-between">
+              <div class="sec-title" style="margin:0">🎙 本期街头名言墙</div>
+              <button id="addQuoteBtn" class="btn sm ghost">+ 加一条名言</button>
+            </div>
+            <div id="quoteEditorList" class="mini-list"></div>
+          </div>
+
+          <!-- Classifieds -->
+          <div class="sec-block">
+            <div class="row-between">
+              <div class="sec-title" style="margin:0">📌 分类广告与城中启事（可埋下一幕暗线）</div>
+              <button id="addAdBtn" class="btn sm ghost">+ 加一条启事</button>
+            </div>
+            <div id="adEditorList" class="mini-list"></div>
+          </div>
+
+          <div class="publish-bar">
+            <button id="publishAndExportBtn" class="btn primary">📢 发行给全房并导出报纸（推进水位线）</button>
+            <button id="downloadOnlyBtn" class="btn">💾 仅下载当前 HTML（不推进水位线）</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="panel-head">
+          <h3>👁 复古报刊实时预览</h3>
+          <div class="row-inline">
+            <span id="previewStats" class="badge"></span>
+            <button id="printPreviewBtn" class="btn sm ghost">🖨 打印 / PDF</button>
+            <button id="copyShareBtn" class="btn sm ghost">🔗 复制报亭链接</button>
+          </div>
+        </div>
+        <iframe id="previewFrame" class="paper-frame" title="报纸实时预览"></iframe>
+      </section>
+    </main>
+
+    <!-- Newsstand / Archive View (PL, OB, and KP history) -->
+    <main id="standView" class="stand-layout" style="display:none">
+      <aside class="panel archive-list-panel">
+        <div class="panel-head">
+          <h3>📚 往期合订本</h3>
+          <span id="editionCountBadge" class="badge">0 期</span>
+        </div>
+        <div id="editionList" class="edition-list"></div>
+      </aside>
+      <section class="panel stand-reader-panel">
+        <div class="panel-head">
+          <h3 id="readerTitle">🗞 阿卡姆报亭</h3>
+          <div class="row-inline">
+            <button id="printReaderBtn" class="btn sm ghost" style="display:none">🖨 打印 / PDF</button>
+            <a id="readerDownloadLink" class="btn sm primary" style="display:none" download>💾 下载本期报纸 HTML</a>
+          </div>
+        </div>
+        <iframe id="readerFrame" class="paper-frame" title="已发行报纸阅读器"></iframe>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

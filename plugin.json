@@ -1,0 +1,11 @@
+{
+  "id": "coc-gazette",
+  "name": "COC-GAZETTE · 《阿卡姆日报》动态日报生成器",
+  "version": "0.1.0",
+  "requiresHost": "LAN-coc-tool",
+  "minHostVersion": "1.3.0",
+  "entry": "src/plugin.js",
+  "mountPath": "/plugins/coc-gazette",
+  "roles": ["kp", "pl", "ob"],
+  "description": "依赖跑团助手 (LAN-coc-tool) 宿主运行的动态时代日报插件：自动增量抓取距离上次导出以来的玩家与 NPC 精彩事件、大成功/大失败反应与悬疑暗线，一键排版为 1920s 复古《阿卡姆日报》并支持实时发行与独立 HTML 导出。"
+}

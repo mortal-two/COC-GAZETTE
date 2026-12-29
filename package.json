@@ -1,0 +1,14 @@
+{
+  "name": "coc-gazette-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "《阿卡姆日报》动态时代日报生成器 — 依赖跑团助手 (LAN-coc-tool) 宿主运行，按上次导出水位线增量抓取精彩事件并排版成复古报纸",
+  "main": "src/plugin.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
